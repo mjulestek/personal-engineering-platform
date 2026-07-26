@@ -1,65 +1,99 @@
-import Image from "next/image";
+"use client";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { useProjects } from "@/lib/hooks/useContent";
+import { useScrollReveal } from "@/lib/hooks/useScrollReveal";
+import { useCountUp } from "@/lib/hooks/useCountUp";
+import { StatusPanel } from "@/components/ui/StatusPanel";
+import { AsyncBoundary } from "@/components/ui/AsyncBoundary";
+import { PageSection } from "@/components/ui/PageSection";
+import { SectionHeading } from "@/components/ui/SectionHeading";
+import { Reveal } from "@/components/ui/Reveal";
+import { Card } from "@/components/ui/Card";
+import { Pill } from "@/components/ui/Pill";
+import { TagList } from "@/components/ui/TagList";
+import { ProjectCardSkeleton } from "@/components/ui/Skeleton";
 
-export default function Home() {
+function StatItem({ target, suffix = "", label, delay }: { target: number; suffix?: string; label: string; delay: number }) {
+  const [ref, isVisible] = useScrollReveal(0.5);
+  const value = useCountUp(target, isVisible);
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+    <div ref={ref} className="eng-reveal in eng-stat" style={{ transitionDelay: `${delay}ms` }}>
+      <b>{value}{suffix}</b>
+      <span>{label}</span>
     </div>
+  );
+}
+
+export default function HomePage() {
+  const { data: projects, loading, error, retry } = useProjects();
+
+  return (
+    <>
+      <PageSection style={{ paddingTop: 64 }}>
+        <div style={{ display: "grid", gap: 40 }}>
+          <Reveal>
+            <div className="eng-eyebrow">personal engineering platform</div>
+            <h1 style={{ fontSize: "clamp(2rem,4.5vw,3rem)", lineHeight: 1.08, marginBottom: 16 }}>
+              A foundation for showing<br />real engineering work.
+            </h1>
+            <p style={{ color: "var(--text-muted)", fontSize: "1.05rem", maxWidth: 520, marginBottom: 26 }}>
+              Every project on this platform is loaded through a content and service layer designed to be backed
+              by real GitHub repos, Jenkins, and Nexus later — with zero UI changes when that happens.
+            </p>
+            <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+              <Link href="/projects" className="eng-btn eng-btn-primary">
+                View projects <ArrowRight size={15} />
+              </Link>
+              <Link href="/about" className="eng-btn eng-btn-ghost">About this build</Link>
+            </div>
+          </Reveal>
+          <Reveal delay={100}>
+            <StatusPanel />
+          </Reveal>
+        </div>
+      </PageSection>
+
+      <section style={{ borderTop: "1px solid var(--border)", borderBottom: "1px solid var(--border)", padding: "40px 0" }}>
+        <div className="eng-container" style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 24, textAlign: "center" }}>
+          <StatItem target={projects?.length ?? 0} label="Projects wired in" delay={0} />
+          <StatItem target={4} label="Mock services ready" delay={60} />
+          <StatItem target={100} suffix="%" label="UI on the service layer" delay={120} />
+        </div>
+      </section>
+
+      <PageSection>
+        <SectionHeading eyebrow="featured" title="Projects on this platform so far" description="Loaded via useProjects() — content-loader backed, not a hardcoded array." />
+        <AsyncBoundary
+          loading={loading}
+          error={error}
+          onRetry={retry}
+          errorMessage="Couldn't load projects from the content service."
+          skeleton={
+            <div style={{ display: "grid", gap: 16, gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))" }}>
+              <ProjectCardSkeleton />
+              <ProjectCardSkeleton />
+            </div>
+          }
+        >
+          <div style={{ display: "grid", gap: 16, gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))" }}>
+            {projects?.map((p, i) => (
+              <Reveal key={p.id} delay={i * 60}>
+                <Link href={`/projects/${p.id}`} style={{ display: "block" }}>
+                  <Card style={{ padding: 22, cursor: "pointer" }}>
+                    <div style={{ marginBottom: 10 }}>
+                      <Pill tone={p.status}>{p.statusLabel}</Pill>
+                    </div>
+                    <h3 style={{ fontSize: "1.05rem", marginBottom: 8 }}>{p.title}</h3>
+                    <p style={{ fontSize: ".88rem", color: "var(--text-muted)", marginBottom: 14 }}>{p.summary}</p>
+                    <TagList tags={p.tags} limit={3} />
+                  </Card>
+                </Link>
+              </Reveal>
+            ))}
+          </div>
+        </AsyncBoundary>
+      </PageSection>
+    </>
   );
 }

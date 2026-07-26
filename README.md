@@ -1,36 +1,44 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Personal Engineering Platform
 
-## Getting Started
+A DevOps & Cloud Engineering portfolio platform, built on Next.js 16 (App
+Router, static export) — not a traditional portfolio page, but a foundation
+every future project gets wired into.
 
-First, run the development server:
+## Getting started
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Architecture
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Content layer** (`lib/content/`) — a `ContentLoader` interface with a
+  mock GitHub-backed implementation. Every project's docs, decisions,
+  diagrams, and screenshots flow through this, never a hardcoded array.
+- **Service layer** (`lib/services/`) — Jenkins, Nexus, GitHub API, and
+  YouTube, each behind an interface with a mock implementation. Swapping
+  a mock for a real implementation later requires zero UI changes — see
+  `lib/services/registry.ts` and `NEXT_PUBLIC_SERVICE_MODE` in `.env.local`.
+- **Design system** (`components/ui/`) — reusable primitives (Button, Card,
+  Pill, AsyncBoundary, Skeleton, etc.) used consistently across every page.
 
-## Learn More
+## Building for deployment
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm run build
+npx serve out
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+This produces a static export in `out/` — every route as its own real HTML
+file — ready for S3 + CloudFront. See the deployment guide for the full
+walkthrough.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Known placeholders still to fill in
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- GitHub username/URLs in the Contact page and project repo links
+- `public/resume.pdf` — the Resume page links to this but it doesn't exist yet
+- `.env.production`'s `NEXT_PUBLIC_API_BASE_URL` domain — worth reconsidering
+  before it's relied on further (see project discussion)
